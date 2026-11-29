@@ -312,10 +312,52 @@ function DualStage(holder) {
 
 // ================= 층 나누기 =================
 function levelsOf(M, lf) {
-  var ck = lf ? '_LVf' : '_LV';
+  var ck = lf === 'vf' ? '_LVvf' : (lf ? '_LVf' : '_LV');
   if (M[ck]) return M[ck];
   var ys = []; M.V.forEach(function (v) { if (ys.indexOf(v[1]) < 0) ys.push(v[1]); }); ys.sort(function (a, b) { return a - b; });
   var K = ys.length, lvl = M.V.map(function (v) { return ys.indexOf(v[1]) + 1; });
+  if (lf === 'vf') {
+    // 1단계: 1층 점 → 2층 점 → ... → K층 점 먼저 쌓기
+    var vL = lvl.slice();
+    var lvCount = []; for (var k0 = 1; k0 <= K; k0++) lvCount[k0] = lvl.filter(function (x) { return x === k0; }).length;
+    // 2단계: 그 다음 선(모서리)을 아래층부터 층 내·층 사이 순으로 잇기
+    var stepIn = {}, stepBt = {}, curS = K;
+    for (var k1 = 1; k1 <= K; k1++) {
+      var hasIn = M.E.some(function (e) { return lvl[e.a] === k1 && lvl[e.b] === k1; });
+      if (hasIn) stepIn[k1] = ++curS;
+      if (k1 < K) {
+        var hasBt = M.E.some(function (e) { var a = lvl[e.a], b = lvl[e.b]; return Math.min(a, b) === k1 && Math.max(a, b) === k1 + 1; });
+        if (hasBt) stepBt[k1] = ++curS;
+      }
+    }
+    var eL = M.E.map(function (e) {
+      var a = lvl[e.a], b = lvl[e.b];
+      return a === b ? stepIn[a] : stepBt[Math.min(a, b)];
+    });
+    var fL = M.F.map(function (f, i) {
+      return Math.max.apply(null, M.FE[i].map(function (ei) { return eL[ei]; }));
+    });
+    var steps = [], col = {};
+    for (var kv = 1; kv <= K; kv++) {
+      var nVv = vL.filter(function (x) { return x === kv; }).length;
+      steps.push({ s: kv, between: false, name: kv + '층 점', shape: '점 ' + nVv + '개', v: nVv, e: 0, f: 0, cls: kv % 2 ? 'l1' : 'l3' });
+      col[kv] = kv % 2 ? '28, 126, 214' : '112, 72, 232';
+    }
+    for (var ke = 1; ke <= K; ke++) {
+      if (stepIn[ke]) {
+        var sIn = stepIn[ke], nEin = eL.filter(function (x) { return x === sIn; }).length, nFin = fL.filter(function (x) { return x === sIn; }).length;
+        steps.push({ s: sIn, between: false, name: ke + '층 선', shape: (NAMES[nEin] ? NAMES[nEin] + '형' : nEin + '개'), v: 0, e: nEin, f: nFin, cls: ke % 2 ? 'l1' : 'l3' });
+        col[sIn] = ke % 2 ? '28, 126, 214' : '112, 72, 232';
+      }
+      if (stepBt[ke]) {
+        var sBt = stepBt[ke], nEbt = eL.filter(function (x) { return x === sBt; }).length, nFbt = fL.filter(function (x) { return x === sBt; }).length;
+        var zig = lvCount[ke] > 1 && lvCount[ke + 1] > 1 && nEbt > Math.max(lvCount[ke], lvCount[ke + 1]);
+        steps.push({ s: sBt, between: true, name: ke + '·' + (ke + 1) + '층 사이 선', shape: '', v: 0, e: nEbt, f: nFbt, cls: 'l2', zig: zig });
+        col[sBt] = '232, 89, 12';
+      }
+    }
+    return (M[ck] = { vL: vL, eL: eL, fL: fL, col: col, max: curS, steps: steps, K: K, ys: ys, lvl: lvl });
+  }
   var stepL = lf ? function (k) { return 2 * k - 1; } : function (k) { return k === 1 ? 1 : 2 * k - 2; };
   var stepB = lf ? function (k) { return 2 * k; } : function (k) { return 2 * k + 1; };
   var vL = lvl.map(stepL);
@@ -1903,7 +1945,7 @@ var SCENES = [
   { sec: 1, title: '정다면체의 뜻 (5종)', mount: sceneDefine2, ws: '2) 주요개념 1 · ②' },
   { sec: 1, title: '처음 보는 입체 판정하기', mount: sceneApply2, ws: '2) 개념 확인' },
   { sec: 2, title: '이름 찾기 · 한 꼭짓점에 모인 면', mount: sceneVertex, ws: '3) 연습문제 1' },
-  { sec: 2, title: '5종 층으로 세기 (탑뷰 포함)', mount: sceneLevels({ title: '3) 연습문제 1 — 5종 정다면체 층으로 세기', shapes: REG5, lf: true, lead: '<b>1층</b>을 놓고 → <b>층 사이 선</b>을 위로 그으면 → 선 끝에 <b>다음 층</b>이 생겨요. 정십이·정이십면체는 탑뷰로 엇갈림(10개)을 확인해요.' }), ws: '3) 연습문제 1' },
+  { sec: 2, title: '5종 층으로 세기 (점 먼저 → 선 잇기)', mount: sceneLevels({ title: '3) 연습문제 1 — 5종 정다면체 층으로 세기', shapes: REG5, lf: 'vf', lead: '먼저 <b>1층 점 → 2층 점 → 3층 점</b> 순으로 꼭짓점을 쌓고, 그다음 <b>선(모서리)</b>을 아래부터 이어 보세요. 정십이·정이십면체는 탑뷰로 엇갈림(10개)을 확인해요.' }), ws: '3) 연습문제 1' },
   { sec: 2, title: '접어서 쌓기', mount: sceneBuild, ws: '3) 연습문제 1' },
   { sec: 2, title: '정다면체 5종 표 정리하기', mount: sceneTable2, ws: '3) 연습문제 1' },
   { sec: 3, title: '4) 왜 다섯 가지뿐일까? (내각 합 < 360°)', mount: sceneFan, ws: '4) 주요개념 2' },
