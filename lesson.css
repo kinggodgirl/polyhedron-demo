@@ -337,3 +337,21 @@ button.pick.shp.done:not(.sel) { border-color: var(--ok); background: var(--ok-b
   .duo-stage { grid-template-columns: 1fr; }
   .duo-stage .stage { height: 34vh; }
 }
+
+/* 2차시 표지: 정다면체 5개 동시 표시 & 꼭짓점 정면 정렬 배지 */
+.cover-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 4px 12px 6px; }
+.cover-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cover-top .unit { font-family: var(--display); font-size: clamp(18px, 1.8vw, 28px); color: var(--muted); }
+.cover-top h1 { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 4.4vw, 68px); margin: 2px 0; line-height: 1.1; }
+.cover-top h1 span { font-size: .55em; color: var(--edge); }
+.cover-top .page { font-family: var(--display); font-size: clamp(18px, 1.8vw, 26px); color: var(--muted); }
+.cover5 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.cover5-card { position: relative; background: var(--panel); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; min-height: 200px; touch-action: none; }
+.cover5-card canvas { flex: 1; width: 100%; height: 100%; display: block; }
+.cover5-card .c5-nm { text-align: center; font-family: var(--display); font-size: clamp(18px, 1.7vw, 26px); padding: 6px 8px 10px; color: var(--fg); pointer-events: none; }
+.cover5-card .c5-num { position: absolute; left: 10px; top: 8px; font-family: var(--display); font-size: 18px; color: var(--muted); pointer-events: none; }
+.align-pill { position: absolute; left: 18px; bottom: 12px; background: var(--vertex); color: #fff; font-family: var(--display); font-size: 15px; padding: 3px 12px; border-radius: 999px; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .25s; }
+.align-pill.on { opacity: .92; }
+@media (max-width: 1000px), (max-height: 560px) {
+  .cover5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
