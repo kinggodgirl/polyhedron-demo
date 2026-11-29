@@ -300,3 +300,40 @@ button.pick.shp.done:not(.sel) { border-color: var(--ok); background: var(--ok-b
 .shape-pic { display: flex; align-items: center; gap: 14px; font-family: var(--display); font-size: clamp(18px, 1.7vw, 24px); }
 .shape-pic:empty { display: none; }
 .callout svg { display: block; margin-top: 6px; }
+
+/* 2차시 고도화: 나란히 비교 무대 · 박자 · 적용 판정 · 전개도 · 펼침 SVG */
+.duo-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+.duo-stage .stage { min-height: 260px; }
+.duo-stage .stage.yes-box { border: 3px solid var(--ok); }
+.duo-stage .stage.no-box { border: 3px solid var(--bad); }
+.duo-stage .stage .tag { font-size: clamp(20px, 2vw, 30px); right: 14px; top: 10px; }
+.duo-stage .stage .badge-ox { position: absolute; left: 14px; top: 10px; font-family: var(--display); font-size: clamp(16px, 1.5vw, 22px); padding: 2px 12px; border-radius: 999px; pointer-events: none; z-index: 2; }
+.duo-stage .stage .badge-ox.yes { background: var(--ok-bg); color: var(--ok); border: 2px solid var(--ok); }
+.duo-stage .stage .badge-ox.no { background: #fde8e8; color: var(--bad); border: 2px solid var(--bad); }
+.beatbox { background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.beatbox .btext { margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.5; }
+.beatbox .btext b { color: var(--edge); }
+.beatbox .btext .warn { color: var(--bad); font-weight: 700; }
+.beat-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.beat-dots { display: inline-flex; gap: 6px; margin-left: auto; }
+.beat-dots i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: var(--line); }
+.beat-dots i.on { background: var(--edge); transform: scale(1.2); }
+.beat-dots i.done { background: var(--ok); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 15px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.sw.c0 { background: #f59f45; } .sw.c1 { background: #4dabf7; } .sw.c2 { background: #51cf66; } .sw.c3 { background: #cc5de8; }
+.sw.v0 { background: var(--face); border-radius: 999px; } .sw.v1 { background: var(--edge); border-radius: 999px; } .sw.v2 { background: var(--ok); border-radius: 999px; }
+.opt-list { display: flex; flex-direction: column; gap: 8px; }
+.opt-list button { text-align: left; padding: 10px 16px; min-height: 52px; font-family: var(--body); font-weight: 700; font-size: clamp(16px, 1.45vw, 21px); }
+.opt-list button.sel { background: #e7f1fd; color: var(--fg); border-color: var(--edge); }
+.opt-list button.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.opt-list button.no { background: #fde8e8; border-color: var(--bad); color: var(--bad); }
+.fan-svg { display: flex; justify-content: center; align-items: center; background: var(--bg); border-radius: 12px; padding: 6px 10px; }
+.fan-svg svg { width: 100%; max-width: 240px; height: auto; display: block; }
+.ctab td.mcell { cursor: pointer; font-family: var(--display); }
+.ctab td.mcell.on { background: #e7f1fd; color: var(--edge); }
+.ctab td.mcell.empty { color: var(--line); cursor: default; }
+@media (max-width: 1000px), (max-height: 560px) {
+  .duo-stage { grid-template-columns: 1fr; }
+  .duo-stage .stage { height: 34vh; }
+}
