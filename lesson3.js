@@ -1,6 +1,6 @@
 // 회전체 3차시 — 장면과 도형. 공통 엔진(core.js) + 2D·3D 듀얼 엔진(engine3d.js) 지원.
-// 흐름: 도입(표지·학습목표·옆면 늘리기) → 회전체의 뜻(돌려서 만들기·뜻/회전축/모선·원뿔대 자르기·회전체 O/X 비교)
-//       → 예측·거꾸로 → 단면의 성질(수직·축 포함·정리 표) → 도전(단면으로 맞히기·성질 O/X)
+// 흐름(학습지 4쪽판): 도입(도자기·오늘의 목표·다면체와 구별) → 2) 회전체의 뜻 → 3) 회전체 그리기(디딤돌 → 교과서 → 쌍둥이)
+//       → 4) 단면의 성질(세 방향 자르기·수직·축 포함·정리 표·O/X·구) → 5) 단면의 넓이 · 스스로 점검
 
 var LESSON3_PAGE = '교과서 P. 217 ~ 220';   // ← 교과서 쪽수가 다르면 여기만 고치면 돼요
 
@@ -384,10 +384,6 @@ function scenePotteryQuiz3(main) {
   };
 }
 
-function sceneGoal3(main) {
-  main.appendChild(el('div', 'goal', '<div class="goal-lab">학습목표</div><p class="goal-txt"><b>회전체</b>의 뜻을 알고,<br>회전체를 자른 <b>단면의 성질</b>을 설명할 수 있다.</p><ol class="goal-map"><li>다면체에서 회전체로 <small>층마다 원</small></li><li>돌려서 만들기 · 뜻 <small>회전축 · 모선 · 원뿔대</small></li><li>예측하기 · 거꾸로 생각하기 <small>평면도형 ↔ 회전체</small></li><li>단면의 성질 <small>수직으로 · 축을 품게</small></li><li>도전 <small>단면 맞히기 · 성질 O/X</small></li></ol>'));
-  return {};
-}
 
 // ---- 도입: 각기둥의 옆면을 늘려 보자 (층마다 다각형 → 층마다 원) ----
 function sceneMoreSides(main) {
@@ -865,24 +861,34 @@ function sceneQuiz3(main) {
 
 // ---- 신규 도전 2: 회전체 성질 O / X (복습 앱 rotprop 대표 오개념 4문항) ----
 var PROP_OX = [
-  { k: 'tri', mode: 'perp', q: '원뿔을 회전축에 <b>수직</b>인 평면으로 자른 단면들은 모두 크기가 같은 합동이다.', ans: false,
-    why: '✕ 아니에요! 자르는 높이에 따라 위쪽일수록 더 작은 원이 나와요. <b>회전축을 포함</b>해 자를 때만 모두 합동이에요.' },
-  { k: 'tri', mode: 'axis', q: '원뿔을 <b>회전축을 포함</b>하는 평면으로 자른 단면은 항상 정삼각형이다.', ans: false,
-    why: '✕ 아니에요! 양쪽 모선의 길이만 같으므로 항상 <b>이등변삼각형</b>이에요.' },
-  { k: 'trap', mode: 'full', q: '원뿔대의 두 밑면은 서로 평행하지만, 크기가 달라서 합동이 아니다.', ans: true,
-    why: '○ 맞아요! 원뿔을 잘라 만든 원뿔대는 위쪽 원이 아래쪽 원보다 작아요.' },
-  { k: 'semi', mode: 'full', q: '반원을 지름을 축으로 하여 한 바퀴 돌리면 반구가 아니라 온전한 <b>구</b>가 된다.', ans: true,
-    why: '○ 맞아요! 반원을 한 바퀴 돌리면 온전한 구가 되고, 반구를 만들려면 <b>사분원</b>을 돌려야 해요.' }
+  { src: ['tb', 'P.220-4 ㄱ'], k: 'rect', mode: 'axis', q: '원기둥을 회전축을 포함하는 평면으로 자른 단면은 <b>직사각형</b>이다.', ans: true,
+    why: '○ 맞아요! 직사각형과 그 데칼코마니가 붙은 <b>직사각형</b>이에요.' },
+  { src: ['tb', 'P.220-4 ㄴ'], k: 'tri', mode: 'axis', q: '원뿔을 회전축을 포함하는 평면으로 자른 단면은 <b>정삼각형</b>이다.', ans: false,
+    why: '✕ 아니에요! 양쪽 모선의 길이만 같으므로 <b>이등변삼각형</b>이에요. 정삼각형일 때도 있지만 늘 그런 건 아니에요.' },
+  { src: ['tb', 'P.220-4 ㄷ'], k: 'trap', mode: 'axis', q: '원뿔대를 회전축을 포함하는 평면으로 자른 단면은 <b>평행사변형</b>이다.', ans: false,
+    why: '✕ 아니에요! 회전축이 대칭축인 선대칭도형이어야 하니 <b>사다리꼴(등변사다리꼴)</b>이에요.' },
+  { src: ['tb', 'P.220-4 ㄹ'], k: 'semi', mode: 'axis', q: '구를 회전축을 포함하는 평면으로 자른 단면은 <b>원</b>이다.', ans: true,
+    why: '○ 맞아요! 반원과 그 데칼코마니가 붙어 <b>원</b>이 돼요.' },
+  { src: ['tw', 'ㄱ'], k: 'quarter', mode: 'axis', q: '반구를 회전축을 포함하는 평면으로 자른 단면은 <b>반원</b>이다.', ans: true,
+    why: '○ 맞아요! 사분원과 그 데칼코마니가 붙어 <b>반원</b>이 돼요.' },
+  { src: ['tw', 'ㄴ'], k: 'tri', mode: 'axis', q: '원뿔을 회전축을 포함하는 평면으로 자른 단면은 <b>직각삼각형</b>이다.', ans: false,
+    why: '✕ 아니에요! 직각삼각형(돌린 평면도형)과 그 데칼코마니가 붙어 <b>이등변삼각형</b>이 돼요.' },
+  { src: ['tw', 'ㄷ'], k: 'trap', mode: 'axis', q: '원뿔대를 회전축을 포함하는 평면으로 자른 단면은 <b>등변사다리꼴</b>이다.', ans: true,
+    why: '○ 맞아요! 직각사다리꼴과 그 데칼코마니가 붙어 <b>등변사다리꼴</b>이 돼요.' },
+  { src: ['tw', 'ㄹ'], k: 'rect', mode: 'axis', q: '원기둥을 회전축을 포함하는 평면으로 자른 단면은 <b>항상 정사각형</b>이다.', ans: false,
+    why: '✕ 아니에요! <b>직사각형</b>이에요. 지름과 높이가 같을 때만 정사각형이 되니 ‘항상’은 틀려요.' },
+  { src: ['ch', '더 생각하기'], k: 'tri', mode: 'perp', q: '원뿔을 회전축에 <b>수직</b>인 평면으로 자른 단면들은 모두 크기가 같은 합동이다.', ans: false,
+    why: '✕ 아니에요! 자르는 높이에 따라 위쪽일수록 더 작은 원이 나와요. <b>회전축을 포함</b>해 자를 때만 모두 합동이에요.' }
 ];
 function scenePropOX(main) {
-  main.appendChild(el('div', 'scene-head', '<h2>도전: 회전체와 단면 성질 O / X 확인</h2>'));
+  main.appendChild(el('div', 'scene-head', '<h2>회전축을 포함한 단면 O / X — 교과서 P.220-4와 쌍둥이</h2>'));
   var two = el('div', 'two'); main.appendChild(two);
   var S = Stage3(two), tag = S.add('tag'), stamp = S.add('stamp');
   var panel = el('div', 'panel'); two.appendChild(panel);
   var st = { i: 0, pick: null, rev: false };
   var qrow = el('div', 'row'), qBtns = [];
   PROP_OX.forEach(function (_, i) {
-    var b = el('button', 'pick mini', '문제 ' + (i + 1));
+    var b = el('button', 'pick mini', wtag(_.src[0]) + ' ' + _.src[1].replace('P.220-4 ', ''));
     b.onclick = function () { st.i = i; st.pick = null; st.rev = false; S.reset(0.38); upd(); };
     qrow.appendChild(b); qBtns.push(b);
   });
@@ -898,7 +904,7 @@ function scenePropOX(main) {
     var Q = PROP_OX[st.i];
     qBtns.forEach(function (b, i) { b.classList.toggle('sel', i === st.i); });
     tag.textContent = PROF[Q.k].solid;
-    qbox.innerHTML = '<b>Q' + (st.i + 1) + '.</b> ' + Q.q;
+    qbox.innerHTML = wtag(Q.src[0], Q.src[0] === 'tb' ? 'P.220-4' : '') + ' ' + Q.q;
     bO.classList.toggle('sel', st.pick === true);
     bX.classList.toggle('sel', st.pick === false);
     if (st.rev) {
@@ -942,23 +948,393 @@ function scenePropOX(main) {
   };
 }
 
+// ================= 학습지 개정판(목표 1·2·3, 디딤돌 → 교과서 → 쌍둥이)에 맞춘 장면들 =================
+var WTAG = { step: '디딤돌', tb: '교과서', tw: '쌍둥이', ch: '도전', ex: '예시·비예시' };
+function wtag(kind, extra) { return '<span class="wtag wt-' + kind + '">' + WTAG[kind] + (extra ? ' ' + extra : '') + '</span>'; }
+function clearStage(S) {
+  if (!fit(S.cv)) return null;
+  if (typeof G3 !== 'undefined' && G3 && S.cv._box) G3.hide();
+  var ctx = S.cv.getContext('2d'), d = S.cv._d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, S.cv._w, S.cv._h);
+  return ctx;
+}
+// 회전축 기준 시점에서 오른쪽으로 가장 잘 보이는 각
+function rightAngle(m) { return Math.atan2(-m[2], m[0]); }
+// 3D 고리(원)를 앞쪽은 실선, 뒤쪽은 점선으로
+function ringFB(ctx, P, r, y, col, lw) {
+  var N = 72, pts = [];
+  for (var j = 0; j <= N; j++) { var a = 2 * Math.PI * j / N; pts.push(P([r * Math.cos(a), y, -r * Math.sin(a)])); }
+  ctx.save(); ctx.lineWidth = lw || 3; ctx.strokeStyle = col;
+  for (var k = 0; k < N; k++) {
+    var A = pts[k], B = pts[k + 1];
+    ctx.setLineDash((A.z + B.z) / 2 < 0 ? [7, 6] : []);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function shapeAt(ctx, P, pts, a, fill, stroke, dash, lw) {
+  ctx.save(); ctx.lineJoin = 'round';
+  polyline(ctx, P, pts.map(function (p) { return at3(p, a); }), true);
+  if (fill) { ctx.globalAlpha = 0.28; ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1; }
+  if (dash) ctx.setLineDash(dash);
+  ctx.lineWidth = lw || 3.5; ctx.strokeStyle = stroke; ctx.stroke();
+  ctx.restore();
+}
+
+function sceneGoal3(main) {
+  main.appendChild(el('div', 'goal goal3',
+    '<div class="goal-lab">학습목표</div>' +
+    '<p class="goal-txt sm">구체적인 모형이나 공학 도구를 이용하여<br><b>회전체의 성질</b>을 탐구하고, 이를 설명할 수 있다.</p>' +
+    '<div class="goal3-lab">오늘 수업이 끝나면 나는 …</div>' +
+    '<ol class="goal3-list">' +
+    '<li><span class="gnum">목표 1</span> <b>회전체의 뜻</b>을 알고, <b>회전축과 모선</b>을 찾을 수 있다. <small>→ 1) 2)</small></li>' +
+    '<li><span class="gnum">목표 2</span> 평면도형을 1회전 시킨 <b>회전체를 그릴</b> 수 있다. <small>→ 3)</small></li>' +
+    '<li><span class="gnum">목표 3</span> 회전체의 <b>성질 두 가지</b>로 단면의 모양을 설명하고, <b>단면의 넓이</b>를 구할 수 있다. <small>→ 4) 5)</small></li>' +
+    '</ol>' +
+    '<div class="goal3-legend">' + wtag('step') + ' 교과서 문제로 올라가는 계단 ' + wtag('tb') + ' 교과서 문제 ' + wtag('tw') + ' 같은 원리, 모양·수만 바꾼 문제</div>'));
+  return {};
+}
+
+// ---- 3) 회전체 그리기: STEP 1 → 2 → 3 ----
+var DRAW3 = [
+  { k: 'tri', t: 'step', lab: '그리는 순서' },
+  { k: 'invTri', t: 'tb', lab: 'P.218-1 (1)' },
+  { k: 'invTrap', t: 'tb', lab: 'P.218-1 (2)' },
+  { k: 'tri', t: 'tw', lab: '(1)' },
+  { k: 'trap', t: 'tw', lab: '(2)' },
+  { k: 'stair', t: 'tb', lab: 'P.220-3' }
+];
+function sceneDraw3(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>회전체 그리기 — 세 단계로 그려 보기</h2>'));
+  var two = el('div', 'two'); main.appendChild(two);
+  var S = Stage3(two), tag = S.add('tag'), big = S.add('big');
+  var panel = el('div', 'panel'); two.appendChild(panel);
+  var st = { i: 0, step: 0, th: 0, play: 0 };
+  panel.appendChild(el('p', 'lead', '디딤돌에서 순서를 익히고, <b>교과서 문제</b>와 <b>쌍둥이 문제</b>에 그대로 써 봐요.'));
+  var r1 = el('div', 'row wrapbtns'), pb = [];
+  DRAW3.forEach(function (o, i) { var b = el('button', 'pick mini', wtag(o.t) + ' ' + o.lab); b.onclick = function () { st.i = i; st.step = 0; st.th = 0; st.play = 0; S.reset(0.22); S.spin = false; upd(); }; r1.appendChild(b); pb.push(b); });
+  panel.appendChild(r1);
+  var r2 = el('div', 'row'), sb = [];
+  ['STEP 1', 'STEP 2', 'STEP 3', '완성 ▶'].forEach(function (t, i) { var b = el('button', 'pick mini', t); b.onclick = function () { go(i); }; r2.appendChild(b); sb.push(b); });
+  panel.appendChild(r2);
+  var out = el('div', 'callout'); panel.appendChild(out);
+  var TXT = [
+    '<b>STEP 1</b> 평면도형과 회전축을 확인해요. 도형의 어느 변이 회전축에 붙어 있나요?',
+    '<b>STEP 2</b> 회전축을 대칭축으로 하여 <b>반대쪽에 똑같이</b> 그려요. (데칼코마니)',
+    '<b>STEP 3</b> 축에서 떨어진 꼭짓점은 돌면서 <b>원</b>을 그려요. 납작한 타원으로 그리고, 뒤쪽 반은 <b>점선</b>으로!',
+    ''
+  ];
+  function go(s) { st.step = s; if (s === 3) { st.th = 0; st.play = performance.now(); } upd(); }
+  function upd() {
+    var o = DRAW3[st.i], P = PROF[o.k];
+    pb.forEach(function (b, i) { b.classList.toggle('sel', i === st.i); });
+    sb.forEach(function (b, i) { b.classList.toggle('sel', i === st.step); });
+    tag.innerHTML = wtag(o.t) + ' ' + (st.step === 3 && st.th >= 2 * Math.PI - 1e-6 ? P.solid : P.shape);
+    big.innerHTML = '';
+    out.innerHTML = st.step < 3 ? TXT[st.step] : '완성! <b>' + P.shape + '</b>을(를) 돌리면 <b>' + P.solid + '</b>이(가) 생겨요. 내가 그린 그림과 비교해 보세요.';
+  }
+  upd(); S.reset(0.22); S.spin = false;
+  return {
+    frame: function (dt, col) {
+      if (st.play) { var x = Math.min(1, (performance.now() - st.play) / 2400); st.th = 2 * Math.PI * ease(x); if (x >= 1) { st.play = 0; st.th = 2 * Math.PI; upd(); } }
+      if (!S.tick(dt)) return;
+      var o = DRAW3[st.i], P = PROF[o.k], aR = rightAngle(S.mat), aL = aR + Math.PI;
+      if (st.step === 3) {
+        render(S.cv, meshOf(o.k, st.th, Math.round(aL * 40) / 40, 64), S.mat, 0, 0.4, 3, col);
+        drawAxis(S.cv, P.R, S.mat, 0.4, col, true);
+        if (st.th < 2 * Math.PI - 1e-6) drawGen(S.cv, P, aL + st.th, P.R, S.mat, 0.4, col, false);
+        return;
+      }
+      var ctx = clearStage(S); if (!ctx) return;
+      drawAxis(S.cv, P.R, S.mat, 0.4, col, true);
+      var Pj = projOf(S.cv, P.R, S.mat, 0.4);
+      shapeAt(ctx, Pj, P.pts, aL, col.glass, col.glass);
+      if (st.step >= 1) shapeAt(ctx, Pj, P.pts, aR, null, col.muted, [8, 6], 2.5);
+      if (st.step >= 2) {
+        var ys = {};
+        P.pts.forEach(function (p) { if (p[0] > 1e-6) { var key = p[1].toFixed(3) + '|' + p[0].toFixed(3); if (!ys[key]) { ys[key] = 1; ringFB(ctx, Pj, p[0], p[1], col.face, 3); } } });
+      }
+    },
+    primary: function () { if (st.step < 3) go(st.step + 1); else { st.i = (st.i + 1) % DRAW3.length; st.step = 0; st.th = 0; S.reset(0.22); S.spin = false; upd(); } }
+  };
+}
+
+// ---- 4) 예시·비예시: 원기둥을 세 방향으로 자르기 (구와 비교) ----
+function sceneThreeCuts(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>어떻게 자르면 원이 나올까? — 수직 · 축을 품게 · 비스듬히</h2>'));
+  var two = el('div', 'two'); main.appendChild(two);
+  var S = Stage3(two), tag = S.add('tag'), big = S.add('big');
+  var panel = el('div', 'panel'); two.appendChild(panel);
+  var st = { k: 'rect', al: 0 };
+  panel.appendChild(el('p', 'lead', '같은 원기둥을 세 가지로 잘라 봐요. 회전체의 성질은 <b>어떤 조건</b>에서 성립할까요?'));
+  var r0 = el('div', 'row'), kb = {};
+  [['rect', '원기둥'], ['semi', '구와 비교']].forEach(function (p) { var b = el('button', 'pick mini', p[1]); b.onclick = function () { st.k = p[0]; upd(); }; r0.appendChild(b); kb[p[0]] = b; });
+  panel.appendChild(r0);
+  var r1 = el('div', 'row'), ab = [];
+  [['(A) 회전축에 수직', 0], ['(B) 회전축을 포함', 90], ['(C) 비스듬히', 35]].forEach(function (p, i) { var b = el('button', 'pick mini', p[0]); b.onclick = function () { st.al = p[1]; rng.value = p[1]; upd(); }; r1.appendChild(b); ab.push([b, p[1]]); });
+  panel.appendChild(r1);
+  var r2 = el('div', 'row'), rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = 90; rng.value = 0;
+  r2.appendChild(el('span', 'note', '기울기')); r2.appendChild(rng); panel.appendChild(r2);
+  rng.oninput = function () { st.al = Number(rng.value); upd(); };
+  var sec = el('div', 'secbox', '<div class="seclab">자른 면</div><canvas></canvas>'); panel.appendChild(sec);
+  var cv2 = sec.querySelector('canvas');
+  var out = el('div', 'callout'); panel.appendChild(out);
+  function name() {
+    if (st.k === 'semi') return '원';
+    return st.al === 0 ? '원' : st.al === 90 ? '직사각형' : '원이 아니에요';
+  }
+  function upd() {
+    Object.keys(kb).forEach(function (k) { kb[k].classList.toggle('sel', k === st.k); });
+    ab.forEach(function (p) { p[0].classList.toggle('sel', p[1] === st.al); });
+    tag.textContent = PROF[st.k].solid + ' · ' + st.al + '°';
+    big.innerHTML = '<span class="layer-badge ' + (name() === '원이 아니에요' ? 'l2' : 'l1') + '">' + name() + '</span>';
+    out.innerHTML = st.k === 'semi'
+      ? '구는 중심을 지나게 자르면 <b>어느 방향으로 잘라도</b> 같은 크기의 원이에요. 원기둥과 견주어 보세요.'
+      : st.al === 0 ? '<b>예시</b> · 회전축에 <b>수직</b>으로 자르면 단면의 경계는 <b>원</b> (성질 1).'
+      : st.al === 90 ? '<b>예시</b> · 회전축을 <b>포함</b>하게 자르면 회전축이 대칭축인 <b>선대칭도형</b> (성질 2).'
+      : '<b>비예시</b> · 비스듬히 자르면 길쭉한 모양이 나와 <b>원이 아니에요</b>. 성질은 ‘수직’, ‘포함’일 때만 성립해요!';
+  }
+  // 자른 면의 경계: 평면 좌표 (u, v). 평면은 원점을 지나고 u = (cosα, sinα, 0), v = (0, 0, 1)
+  function loop(al) {
+    var c = Math.cos(al), s = Math.sin(al), pts = [], N = 60;
+    if (st.k === 'semi') { var R = 1.05; for (var j = 0; j <= N; j++) { var t = 2 * Math.PI * j / N; pts.push([R * Math.cos(t), R * Math.sin(t)]); } return pts; }
+    var r = 0.9, H = 0.95, um = Math.min(c > 1e-6 ? r / c : 1e9, s > 1e-6 ? H / s : 1e9);
+    for (var k = 0; k <= N; k++) { var u = -um + 2 * um * k / N; pts.push([u, Math.sqrt(Math.max(0, r * r - u * u * c * c))]); }
+    for (var k2 = N; k2 >= 0; k2--) { var u2 = -um + 2 * um * k2 / N; pts.push([u2, -Math.sqrt(Math.max(0, r * r - u2 * u2 * c * c))]); }
+    return pts;
+  }
+  upd(); S.reset(0.42);
+  return {
+    frame: function (dt, col) {
+      if (!S.tick(dt)) return;
+      var P = PROF[st.k], al = st.al * Math.PI / 180, c = Math.cos(al), s = Math.sin(al);
+      render(S.cv, meshOf(st.k, 2 * Math.PI, 0, 64), S.mat, 0, 0.4, 3, col); drawAxis(S.cv, P.R, S.mat, 0.4, col, false);
+      var ctx = S.cv.getContext('2d'), Pj = projOf(S.cv, P.R, S.mat, 0.4), q = P.R * 1.3;
+      function w(u, v) { return [u * c, u * s, v]; }
+      polyline(ctx, Pj, [w(-q, -q), w(q, -q), w(q, q), w(-q, q)], true);
+      ctx.globalAlpha = 0.16; ctx.fillStyle = col.glass; ctx.fill(); ctx.globalAlpha = 0.6; ctx.lineWidth = 2; ctx.strokeStyle = col.glass; ctx.stroke(); ctx.globalAlpha = 1;
+      var L = loop(al);
+      polyline(ctx, Pj, L.map(function (p) { return w(p[0], p[1]); }), true);
+      ctx.fillStyle = 'rgba(232, 89, 12, .45)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = col.face; ctx.stroke();
+      if (!fit(cv2)) return;
+      var c2 = cv2.getContext('2d'), d = cv2._d, W = cv2._w, H = cv2._h; c2.setTransform(d, 0, 0, d, 0, 0); c2.clearRect(0, 0, W, H);
+      var sc = Math.min(W, H) * 0.42 / 1.35;
+      c2.beginPath(); L.forEach(function (p, i) { var x = W / 2 + p[0] * sc, y = H / 2 - p[1] * sc; i ? c2.lineTo(x, y) : c2.moveTo(x, y); }); c2.closePath();
+      c2.fillStyle = 'rgba(232, 89, 12, .3)'; c2.fill(); c2.lineWidth = 3; c2.strokeStyle = col.face; c2.stroke();
+    },
+    primary: function () { var seq = [0, 90, 35], i = seq.indexOf(st.al); st.al = seq[(i + 1) % 3]; rng.value = st.al; upd(); }
+  };
+}
+
+// ---- 4) 구를 자르기: 어느 방향이든 원, 중심을 지날 때 가장 큼 (교과서 P.219 생각 나아가기) ----
+function sceneSphere3(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>구는 어떻게 잘라도 원? — 가장 큰 단면 찾기</h2>'));
+  var two = el('div', 'two'); main.appendChild(two);
+  var S = Stage3(two), tag = S.add('tag'), big = S.add('big');
+  var panel = el('div', 'panel'); two.appendChild(panel);
+  var st = { d: 0.55, al: 0 };
+  var R = 1.05;
+  panel.appendChild(el('p', 'lead', '자르는 <b>방향</b>과 <b>위치</b>를 바꿔 보세요. 단면의 경계는 언제나 무슨 모양인가요? 넓이가 가장 크려면?'));
+  var r1 = el('div', 'row'), rA = el('input'); rA.type = 'range'; rA.min = 0; rA.max = 90; rA.value = 0; r1.appendChild(el('span', 'note', '방향')); r1.appendChild(rA); panel.appendChild(r1);
+  var r2 = el('div', 'row'), rD = el('input'); rD.type = 'range'; rD.min = 0; rD.max = 95; rD.value = 52; r2.appendChild(el('span', 'note', '중심에서 떨어진 거리')); r2.appendChild(rD); panel.appendChild(r2);
+  var r3 = el('div', 'row'), bC = el('button', 'pick mini', '중심을 지나게'); r3.appendChild(bC); panel.appendChild(r3);
+  var sec = el('div', 'secbox', '<div class="seclab">자른 면 (같은 크기로 보기)</div><canvas></canvas>'); panel.appendChild(sec);
+  var cv2 = sec.querySelector('canvas');
+  var out = el('div', 'callout'); panel.appendChild(out);
+  rA.oninput = function () { st.al = Number(rA.value) * Math.PI / 180; upd(); };
+  rD.oninput = function () { st.d = Number(rD.value) / 100 * R; upd(); };
+  bC.onclick = function () { st.d = 0; rD.value = 0; upd(); };
+  function rho() { return Math.sqrt(Math.max(0, R * R - st.d * st.d)); }
+  function upd() {
+    var pct = Math.round(rho() / R * 100);
+    tag.textContent = '구'; big.innerHTML = '<span class="layer-badge l1">원</span>';
+    bC.classList.toggle('sel', st.d === 0);
+    out.innerHTML = st.d === 0 ? '<b>구의 중심</b>을 지나게 자르면 단면이 가장 커요. 이 원의 반지름은 <b>구의 반지름</b>과 같아요.' : '방향을 바꿔도 단면의 경계는 언제나 <b>원</b>. 중심에서 멀어질수록 원이 작아져요. (지금 반지름은 구의 반지름의 ' + pct + '%)';
+  }
+  upd(); S.reset(0.4);
+  return {
+    frame: function (dt, col) {
+      if (!S.tick(dt)) return;
+      var c = Math.cos(st.al), s = Math.sin(st.al), n = [-s, c, 0], u = [c, s, 0], v = [0, 0, 1], o = [n[0] * st.d, n[1] * st.d, 0], rr = rho();
+      render(S.cv, meshOf('semi', 2 * Math.PI, 0, 64), S.mat, 0, 0.4, 3, col);
+      var ctx = S.cv.getContext('2d'), Pj = projOf(S.cv, R * 1.04, S.mat, 0.4), q = R * 1.3;
+      function w(a, b) { return [o[0] + a * u[0] + b * v[0], o[1] + a * u[1] + b * v[1], o[2] + a * u[2] + b * v[2]]; }
+      polyline(ctx, Pj, [w(-q, -q), w(q, -q), w(q, q), w(-q, q)], true);
+      ctx.globalAlpha = 0.16; ctx.fillStyle = col.glass; ctx.fill(); ctx.globalAlpha = 0.6; ctx.lineWidth = 2; ctx.strokeStyle = col.glass; ctx.stroke(); ctx.globalAlpha = 1;
+      var ring = []; for (var j = 0; j <= 60; j++) { var t = 2 * Math.PI * j / 60; ring.push(w(rr * Math.cos(t), rr * Math.sin(t))); }
+      polyline(ctx, Pj, ring, true); ctx.fillStyle = 'rgba(232, 89, 12, .45)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = col.face; ctx.stroke();
+      var O = Pj([0, 0, 0]); ctx.beginPath(); ctx.arc(O.x, O.y, 4, 0, 2 * Math.PI); ctx.fillStyle = col.bad; ctx.fill();
+      if (!fit(cv2)) return;
+      var c2 = cv2.getContext('2d'), d = cv2._d, W = cv2._w, H = cv2._h; c2.setTransform(d, 0, 0, d, 0, 0); c2.clearRect(0, 0, W, H);
+      var sc = Math.min(W, H) * 0.44 / R;
+      c2.setLineDash([6, 5]); c2.lineWidth = 2; c2.strokeStyle = col.muted; c2.beginPath(); c2.arc(W / 2, H / 2, R * sc, 0, 2 * Math.PI); c2.stroke(); c2.setLineDash([]);
+      c2.beginPath(); c2.arc(W / 2, H / 2, Math.max(1, rr * sc), 0, 2 * Math.PI); c2.fillStyle = 'rgba(232, 89, 12, .3)'; c2.fill(); c2.lineWidth = 3; c2.strokeStyle = col.face; c2.stroke();
+      c2.font = '14px ' + css('--display'); c2.fillStyle = col.muted; c2.textAlign = 'left'; c2.fillText('점선: 가장 큰 단면', 8, H - 10);
+    },
+    primary: function () { bC.onclick(); }
+  };
+}
+
+// ---- 5) 단면의 넓이: 디딤돌 → 교과서 P.220-5 → 쌍둥이 → 도전 ----
+var AREA3 = [
+  { id: 'r', t: 'step', lab: '(1) 직사각형', kind: 'rect', L: 0, Rr: 3, h: 5 },
+  { id: 't', t: 'step', lab: '(2) 직각삼각형', kind: 'tri', L: 0, Rr: 6, h: 8 },
+  { id: 'tb', t: 'tb', lab: 'P.220-5', kind: 'tri', L: 2, Rr: 6, h: 8 },
+  { id: 'tw', t: 'tw', lab: '', kind: 'tri', L: 4, Rr: 5, h: 6 },
+  { id: 'ch', t: 'ch', lab: '떨어진 직사각형', kind: 'hole', a: 2, w: 3, h: 5 }
+];
+AREA3.forEach(function (A) {
+  var M = A.kind === 'hole' ? A.a + A.w : Math.max(A.L, A.Rr), s = 1.85 / Math.max(A.h, M * 1.1);
+  function sc(p) { return [p[0] * s, (p[1] - A.h / 2) * s]; }
+  A.fig = (A.kind === 'rect' ? [[0, 0], [A.Rr, 0], [A.Rr, A.h], [0, A.h]] : A.kind === 'tri' ? [[-A.L, 0], [A.Rr, 0], [0, A.h]] : [[A.a, 0], [A.a + A.w, 0], [A.a + A.w, A.h], [A.a, A.h]]);
+  var prof = A.kind === 'rect' ? A.fig : A.kind === 'tri' ? [[0, 0], [M, 0], [0, A.h]] : A.fig;
+  A.M = M; A.s = s; A.figS = A.fig.map(sc);
+  var key = 'area_' + A.id;
+  PROF[key] = { shape: '평면도형', solid: A.kind === 'rect' ? '원기둥' : A.kind === 'tri' ? '원뿔' : '가운데가 뚫린 원기둥', pts: prof.map(sc), mo: [1] };
+  var RR = 0; PROF[key].pts.forEach(function (p) { RR = Math.max(RR, Math.hypot(p[0], p[1])); }); PROF[key].R = RR * 1.04; PROF[key].key = key; A.key = key;
+});
+function sceneArea3(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>단면의 넓이 — 처음 도형 + 데칼코마니</h2>'));
+  var two = el('div', 'two'); main.appendChild(two);
+  var S = Stage3(two), tag = S.add('tag'), big = S.add('big');
+  var panel = el('div', 'panel'); two.appendChild(panel);
+  var st = { i: 0, step: 0, th: 0, play: 0 };
+  var r1 = el('div', 'row wrapbtns'), pb = [];
+  AREA3.forEach(function (A, i) { var b = el('button', 'pick mini', wtag(A.t) + (A.lab ? ' ' + A.lab : '')); b.onclick = function () { st.i = i; st.step = 0; st.th = 0; st.play = 0; upd(); }; r1.appendChild(b); pb.push(b); });
+  panel.appendChild(r1);
+  var q = el('p', 'qbox'); panel.appendChild(q);
+  var sec = el('div', 'secbox', '<div class="seclab">평면도형과 회전축</div><canvas></canvas>'); panel.appendChild(sec);
+  var cv2 = sec.querySelector('canvas');
+  var r2 = el('div', 'row'), bStep = el('button', 'primary', ''); r2.appendChild(bStep); panel.appendChild(r2);
+  var out = el('div', 'callout'); panel.appendChild(out);
+  var BTN = ['① 한 바퀴 돌리기', '② 축을 포함하게 자르기', '③ 넓이 구하기', '처음으로 ↺'];
+  bStep.onclick = function () { st.step = (st.step + 1) % 4; if (st.step === 1) { st.th = 0; st.play = performance.now(); } if (st.step === 0) st.th = 0; upd(); };
+  function Q(A) {
+    if (A.kind === 'rect') return '가로 3 cm, 세로 5 cm인 직사각형을 직선 <i>l</i>을 회전축으로 하여 1회전 시킨 회전체를 회전축을 포함하는 평면으로 자른 단면의 넓이는?';
+    if (A.kind === 'tri') return '밑변 ' + (A.L + A.Rr) + ' cm' + (A.L ? '(왼쪽 ' + A.L + ' cm, 오른쪽 ' + A.Rr + ' cm)' : '') + ', 높이 ' + A.h + ' cm인 ' + (A.L ? '' : '직각') + '삼각형을 직선 <i>l</i>을 회전축으로 하여 1회전 시킨 회전체를 회전축을 포함하는 평면으로 자른 단면의 넓이는?';
+    return '직선 <i>l</i>에서 2 cm 떨어진 가로 3 cm, 세로 5 cm인 직사각형을 1회전 시킨 입체를 (1) 회전축에 수직인 평면, (2) 회전축을 포함하는 평면으로 자른 단면의 넓이는?';
+  }
+  function A_(A) {
+    if (A.kind === 'rect') return '단면은 가로 3 + 3 = <b>6 cm</b>, 세로 5 cm인 직사각형 → 넓이 = 6 × 5 = <b>30 cm²</b>';
+    if (A.kind === 'tri') { var b = 2 * A.M, ar = b * A.h / 2; return (A.L ? '바깥을 감싸는 쪽은 <b>' + A.M + ' cm</b> (왼쪽 ' + A.L + ' cm 부분은 안쪽에 덮여요) → 밑면의 반지름 ' + A.M + ' cm<br>' : '') + '단면은 밑변 ' + A.M + ' + ' + A.M + ' = <b>' + b + ' cm</b>, 높이 ' + A.h + ' cm인 이등변삼각형 → 넓이 = ' + b + ' × ' + A.h + ' ÷ 2 = <b>' + ar + ' cm²</b>' + (A.L ? '<br>※ 밑변 ' + (A.L + A.Rr) + ' cm를 그대로 쓰면 안 돼요!' : ''); }
+    return '(1) 도넛 모양: π × 5² − π × 2² = <b>21π cm²</b><br>(2) 합동인 직사각형 2개: (3 × 5) × 2 = <b>30 cm²</b>';
+  }
+  function upd() {
+    var A = AREA3[st.i];
+    pb.forEach(function (b, i) { b.classList.toggle('sel', i === st.i); });
+    q.innerHTML = Q(A); bStep.textContent = BTN[st.step];
+    tag.innerHTML = wtag(A.t) + ' ' + (st.step === 0 ? '평면도형' : PROF[A.key].solid);
+    big.innerHTML = '';
+    out.innerHTML = st.step === 0 ? '돌리기 전에 어떤 회전체가 생길지, 단면이 어떤 모양일지 먼저 말해 보세요.'
+      : st.step === 1 ? (A.kind === 'tri' && A.L ? '왼쪽 ' + A.L + ' cm 부분과 오른쪽 ' + A.Rr + ' cm 부분을 각각 돌리면 <b>어느 쪽이 바깥을 감쌀까요?</b>' : '어떤 회전체가 생겼나요?')
+      : st.step === 2 ? '성질 2: 축을 포함한 단면 = <b>처음 도형 + 회전축 반대쪽 데칼코마니</b>'
+      : A_(A);
+  }
+  function drawFig(col) {
+    if (!fit(cv2)) return;
+    var A = AREA3[st.i], c = cv2.getContext('2d'), d = cv2._d, W = cv2._w, H = cv2._h; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+    var span = 2 * A.M, sc = Math.min((W - 40) / (span * 1.15), (H - 70) / (A.h * 1.12)), ox = W / 2, oy = H / 2 + A.h * sc / 2 - 16;
+    function X(x) { return ox + x * sc; } function Y(y) { return oy - y * sc; }
+    function poly(pts, fill, stroke, dash, lw) { c.beginPath(); pts.forEach(function (p, i) { i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])); }); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } c.setLineDash(dash || []); c.lineWidth = lw || 3; c.strokeStyle = stroke; c.stroke(); c.setLineDash([]); }
+    c.setLineDash([10, 5, 2, 5]); c.lineWidth = 2.5; c.strokeStyle = col.bad; c.beginPath(); c.moveTo(X(0), Y(-0.08 * A.h)); c.lineTo(X(0), Y(A.h * 1.08)); c.stroke(); c.setLineDash([]);
+    c.font = 'italic 700 16px serif'; c.fillStyle = col.bad; c.textAlign = 'center'; c.fillText('l', X(0), Y(A.h * 1.08) - 4);
+    var mir = A.fig.map(function (p) { return [-p[0], p[1]]; });
+    if (st.step >= 2) {
+      var sect = A.kind === 'tri' ? [[-A.M, 0], [A.M, 0], [0, A.h]] : null;
+      if (sect) poly(sect, 'rgba(232, 89, 12, .3)', col.face, null, 3.5);
+      else { poly(A.fig, 'rgba(232, 89, 12, .3)', col.face, null, 3.5); poly(mir, 'rgba(232, 89, 12, .3)', col.face, null, 3.5); }
+    } else {
+      poly(A.fig, 'rgba(28, 126, 214, .22)', col.glass);
+      if (st.step === 1) poly(mir, null, col.muted, [7, 5], 2.5);
+    }
+    c.font = '700 14px ' + css('--display'); c.fillStyle = col.fg; c.textAlign = 'center'; c.textBaseline = 'top';
+    function lab(x0, x1, y, t) { c.strokeStyle = col.muted; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(x0), Y(0) + 8); c.lineTo(X(x1), Y(0) + 8); c.stroke(); c.fillText(t, (X(x0) + X(x1)) / 2, Y(0) + 11); }
+    if (A.kind === 'rect') { lab(0, A.Rr, 0, A.Rr + ' cm'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(A.h + ' cm', X(A.Rr) + 6, Y(A.h / 2)); }
+    else if (A.kind === 'tri') { if (A.L) lab(-A.L, 0, 0, A.L + ' cm'); lab(0, A.Rr, 0, A.Rr + ' cm'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(A.h + ' cm', X(0) + 6, Y(A.h * 0.42)); }
+    else { lab(0, A.a, 0, A.a + ' cm'); lab(A.a, A.a + A.w, 0, A.w + ' cm'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(A.h + ' cm', X(A.a + A.w) + 6, Y(A.h / 2)); }
+    if (st.step >= 3 && A.kind !== 'hole') { c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = col.face; c.fillText((A.kind === 'rect' ? '가로 ' : '밑변 ') + 2 * A.M + ' cm', X(0), Y(0) + 29); }
+  }
+  upd(); S.reset(0.3); S.spin = false;
+  return {
+    frame: function (dt, col) {
+      drawFig(col);
+      if (st.play) { var x = Math.min(1, (performance.now() - st.play) / 2400); st.th = 2 * Math.PI * ease(x); if (x >= 1) { st.play = 0; st.th = 2 * Math.PI; } }
+      if (!S.tick(dt)) return;
+      var A = AREA3[st.i], P = PROF[A.key], m = S.mat, aR = rightAngle(m);
+      if (st.step === 0) {
+        var ctx = clearStage(S); if (!ctx) return;
+        drawAxis(S.cv, P.R, S.mat, 0.4, col, true);
+        shapeAt(ctx, projOf(S.cv, P.R, S.mat, 0.4), A.figS, aR, col.glass, col.glass);
+        return;
+      }
+      if (st.step === 1) {
+        render(S.cv, meshOf(A.key, st.th, Math.round(aR * 40) / 40, 64), S.mat, 0, 0.4, 3, col);
+        drawAxis(S.cv, P.R, S.mat, 0.4, col, true);
+        if (st.th < 2 * Math.PI - 1e-6) shapeAt(S.cv.getContext('2d'), projOf(S.cv, P.R, S.mat, 0.4), A.figS, aR + st.th, col.glass, col.glass);
+        return;
+      }
+      var mid = aR + Math.PI / 2, aS = m[6] * Math.cos(mid) - m[8] * Math.sin(mid) > 0 ? aR + Math.PI : aR;
+      render(S.cv, meshOf(A.key, Math.PI, Math.round(aS * 20) / 20, 64), S.mat, 0, 0.4, 3, col);
+      drawAxis(S.cv, P.R, S.mat, 0.4, col, true);
+    },
+    primary: function () { bStep.onclick(); }
+  };
+}
+
+// ---- 6) 마무리: 목표별 확인 문제와 자기 점검 ----
+var WRAP3 = [
+  { g: '목표 1', what: '회전체의 뜻 · 회전축 · 모선', q: '원기둥과 원뿔에는 모선이 있는데, 구에는 왜 모선이 없을까?', a: '구의 옆면은 반원의 <b>호(곡선)</b>가 돌아서 생겨요. 옆면을 만드는 <b>선분</b>이 없으니 모선이 없어요.' },
+  { g: '목표 2', what: '회전체 그리기', q: '계단 모양 도형(교과서 P.220-3)을 직선 <i>l</i>을 회전축으로 하여 1회전 시키면 어떤 회전체가 될까?', a: '축에서 떨어진 거리가 다른 두 부분이 각각 원기둥이 돼요 → <b>아래가 넓은 원기둥 위에 좁은 원기둥을 얹은 2단 원기둥</b>' },
+  { g: '목표 3', what: '단면의 모양과 넓이', q: '(쌍둥이) 밑변 9 cm(왼쪽 4 cm, 오른쪽 5 cm), 높이 6 cm인 삼각형을 돌린 회전체를 축을 포함하게 자른 단면의 넓이는?', a: '바깥을 감싸는 5 cm가 반지름 → 밑변 10 cm, 높이 6 cm인 이등변삼각형 → <b>30 cm²</b>' }
+];
+function sceneWrap3(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>마무리 — 오늘의 목표, 이루었나요?</h2>'));
+  var box = el('div', 'wrap3'); main.appendChild(box);
+  var st = { open: {}, self: {}, sum: {} };
+  function draw() {
+    var h = WRAP3.map(function (w, i) {
+      return '<div class="wrap3-card"><div class="wrap3-top"><span class="gnum">' + w.g + '</span> <b>' + w.what + '</b><span class="self">' +
+        ['○', '△', '✕'].map(function (m) { return '<button class="pick mini' + (st.self[i] === m ? ' sel' : '') + '" data-self="' + i + '" data-m="' + m + '">' + m + '</button>'; }).join('') + '</span></div>' +
+        '<p class="qbox">' + w.q + '</p><button class="pick mini" data-open="' + i + '">' + (st.open[i] ? '답 가리기' : '답 보기') + '</button>' + (st.open[i] ? '<p class="callout">' + w.a + '</p>' : '') + '</div>';
+    }).join('');
+    function chip(id, t) { return '<button class="chip poly' + (st.sum[id] ? ' on' : '') + '" data-sum="' + id + '">' + (st.sum[id] ? t : '？？？') + '</button>'; }
+    h += '<div class="wrap3-sum">한 줄 정리 : 회전체를 회전축에 <b>수직</b>으로 자르면 ' + chip('a', '원') + ', 회전축을 <b>포함</b>하게 자르면 ' + chip('b', '선대칭도형') + '이 나온다.</div>';
+    h += '<p class="note">△, ✕인 목표는 그 목표의 ' + wtag('step') + ' 문제를 다시 풀고 ' + wtag('tw') + ' 문제에 도전해 보세요.</p>';
+    box.innerHTML = h;
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.open !== undefined) st.open[b.dataset.open] = !st.open[b.dataset.open];
+    else if (b.dataset.self !== undefined) st.self[b.dataset.self] = st.self[b.dataset.self] === b.dataset.m ? null : b.dataset.m;
+    else if (b.dataset.sum) st.sum[b.dataset.sum] = !st.sum[b.dataset.sum];
+    draw();
+  });
+  draw();
+  return { primary: function () { for (var i = 0; i < WRAP3.length; i++) if (!st.open[i]) { st.open[i] = true; draw(); return; } if (!st.sum.a) st.sum.a = 1; else st.sum.b = 1; draw(); } };
+}
+
 // ================= 장면 순서 =================
-var SECS = ['도입 · 1) 떠올려봅시다', '2) 주요개념 1', '3) 연습문제 1', '4) 주요개념 2 · 5)', '도전 (4쪽 심화)'];
+var SECS = ['도입 · 1) 떠올려봅시다', '2) 주요개념 1', '3) 연습문제 1', '4) 주요개념 2', '5) 단면의 넓이 · 점검'];
+// 학습지 「Ⅶ-02. 회전체」 4쪽판(목표 1·2·3, 디딤돌 → 교과서 → 쌍둥이) 순서와 맞춤.
+// 학습지에서 빠진 장면(예측하기 · 거꾸로 · 단면으로 맞히기)은 함수로 남겨 두었어요. 쓰려면 아래 목록에 다시 넣으면 돼요:
+//   { sec: 2, title: '어떤 회전체가 생길까?', mount: scenePredict }, { sec: 2, title: '거꾸로 반쪽 평면도형 찾기', mount: sceneReverse },
+//   { sec: 4, title: '도전: 단면으로 맞히기', mount: sceneQuiz3 }
 var SCENES = [
   { sec: 0, title: '표지', mount: sceneCover3 },
-  { sec: 0, title: '도입: 도자기 이름 퀴즈 (4종)', mount: scenePotteryQuiz3, ws: '도입 퀴즈' },
-  { sec: 0, title: '학습목표', mount: sceneGoal3, ws: '학습목표' },
-  { sec: 0, title: '1) 옆면을 늘리면? (다면체 → 회전체)', mount: sceneMoreSides, ws: '1) 떠올려봅시다' },
-  { sec: 0, title: '1) 다면체 vs 회전체 구별하기', mount: sceneRotOX, ws: '1) 떠올려봅시다 · ②' },
-  { sec: 1, title: '2) 돌려서 만들기 (원기둥·원뿔·원뿔대·구)', mount: sceneSpin, ws: '2) 주요개념 1' },
-  { sec: 1, title: '2) 회전체의 뜻 · 회전축 · 모선', mount: sceneDefine3, ws: '2) 주요개념 1 · ③' },
-  { sec: 1, title: '2) 원뿔을 잘라 원뿔대 만들기', mount: sceneConeCut, ws: '2) 주요개념 1' },
-  { sec: 2, title: '3) 어떤 회전체가 생길까?', mount: scenePredict, ws: '3) 연습문제 1' },
-  { sec: 2, title: '3) 거꾸로 반쪽 평면도형 찾기', mount: sceneReverse, ws: '3) 연습문제 1' },
-  { sec: 3, title: '4) 회전축에 수직으로 자르기 (가로 = 원)', mount: scenePerp, ws: '4) 주요개념 2' },
-  { sec: 3, title: '4) 회전축을 품게 자르기 (세로 = 데칼코마니)', mount: sceneAxisCut, ws: '4) 주요개념 2' },
-  { sec: 3, title: '4) 단면 정리 표 · 5) 구의 성질', mount: sceneTable3, ws: '4) 주요개념 2 · 5)' },
-  { sec: 4, title: '도전: 단면으로 맞히기', mount: sceneQuiz3, ws: '4쪽 도전' },
-  { sec: 4, title: '도전: 회전체 성질 O / X (함정 주의)', mount: scenePropOX, ws: '3쪽 기초 ③ · 4쪽' }
+  { sec: 0, title: '도입: 도자기 이름 퀴즈 (4종)', mount: scenePotteryQuiz3, ws: '1) ①' },
+  { sec: 0, title: '학습목표 · 오늘의 목표', mount: sceneGoal3, ws: '오늘의 목표 1 · 2 · 3' },
+  { sec: 0, title: '옆면을 늘리면? (다면체 → 회전체)', mount: sceneMoreSides, ws: '1) ①' },
+  { sec: 0, title: '다면체 vs 회전체 구별하기', mount: sceneRotOX, ws: '1) ② 교과서 P.220-2' },
+  { sec: 1, title: '돌려서 만들기 (원기둥·원뿔·원뿔대·구)', mount: sceneSpin, ws: '2) ③ · 3) ① 디딤돌' },
+  { sec: 1, title: '회전체의 뜻 · 회전축 · 모선', mount: sceneDefine3, ws: '2) ③ 용어 · 표' },
+  { sec: 1, title: '원뿔을 잘라 원뿔대 만들기', mount: sceneConeCut, ws: '2) ③' },
+  { sec: 2, title: '회전체 그리기 (디딤돌 → 교과서 → 쌍둥이)', mount: sceneDraw3, ws: '3) ② P.218-1 · ③ 쌍둥이 · ④ P.220-3' },
+  { sec: 3, title: '어떻게 자르면 원이 나올까?', mount: sceneThreeCuts, ws: '4) ① 전자칠판 자르기' },
+  { sec: 3, title: '회전축에 수직으로 자르기 (가로 = 원)', mount: scenePerp, ws: '4) ① 성질 1' },
+  { sec: 3, title: '회전축을 품게 자르기 (세로 = 데칼코마니)', mount: sceneAxisCut, ws: '4) ① 성질 2' },
+  { sec: 3, title: '단면 정리 표', mount: sceneTable3, ws: '4) ② 디딤돌 (원뿔대 = P.219-3)' },
+  { sec: 3, title: '단면 O / X (교과서 · 쌍둥이)', mount: scenePropOX, ws: '4) ③ P.220-4 · ④ 쌍둥이' },
+  { sec: 3, title: '구는 어떻게 잘라도 원?', mount: sceneSphere3, ws: '4) ⑤ P.219 생각 나아가기' },
+  { sec: 4, title: '단면의 넓이 (디딤돌 → 교과서 → 쌍둥이 → 도전)', mount: sceneArea3, ws: '5) ① ~ ④' },
+  { sec: 4, title: '마무리: 오늘의 목표 점검', mount: sceneWrap3, ws: '스스로 점검' }
 ];
 startLesson(SECS, SCENES);
