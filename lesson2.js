@@ -634,6 +634,80 @@ function sceneGoal2(main) {
   return {};
 }
 
+// ---- 학습지 1쪽 1) 떠올려봅시다 — 정사면체·정육면체 표 (1:1 완성본) ----
+function sceneRecallTable2(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>1) 떠올려봅시다 — 정사면체와 정육면체 (학습지 1쪽 ①)</h2>'));
+  var wrap = el('div', '');
+  wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:hidden;';
+  main.appendChild(wrap);
+
+  var top2 = el('div', '');
+  top2.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;height:260px;flex:0 0 260px;';
+  wrap.appendChild(top2);
+
+  var cards = ['tetra', 'cube'].map(function (k) {
+    var box = el('div', '');
+    box.style.cssText = 'position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;min-height:150px;';
+    var tagEl = el('div', 'tag', SOLID_DEF[k].name);
+    var cv = el('canvas', '');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    box.appendChild(cv); box.appendChild(tagEl);
+    top2.appendChild(box);
+    return { k: k, cv: cv, mat: matMul(matRotX(0.32), matRotY(0.45)) };
+  });
+
+  var bot = el('div', 'panel');
+  bot.style.cssText = 'flex:1;min-height:0;overflow:auto;padding:12px 16px;';
+  wrap.appendChild(bot);
+
+  var ROWS = {
+    tetra: ['정삼각형', '4개 (3+1)', '6개 (3+3)', '삼각뿔'],
+    cube:  ['정사각형', '8개 (4+4)', '12개 (4+4+4)', '사각기둥']
+  };
+  var st = { rev: {} };
+  var ctrl = el('div', 'row');
+  var bAll = el('button', 'primary', '표 완성본 모두 열기 / 가리기');
+  ctrl.appendChild(bAll);
+  ctrl.appendChild(el('span', 'note', '각 칸을 눌러 열거나 [표 완성본 모두 열기]로 따라 적게 하세요. 이름 앞에 왜 "정"이 붙었을까요?'));
+  bot.appendChild(ctrl);
+  var tbl = el('div', 'tabwrap'); bot.appendChild(tbl);
+
+  function draw() {
+    var h = '<table class="ctab big"><tr><th>입체도형</th><th>면의 모양</th><th class="c-vertex">꼭짓점의 개수</th><th class="c-edge">모서리의 개수</th><th>다른 이름 (1차시)</th></tr>';
+    ['tetra', 'cube'].forEach(function (k) {
+      h += '<tr><th>' + SOLID_DEF[k].name + '</th>' + ROWS[k].map(function (v, i) {
+        var key = k + i, on = st.rev[key];
+        return '<td data-k="' + key + '" class="' + (on ? 'rev' : 'q') + '">' + (on ? v : '?') + '</td>';
+      }).join('') + '</tr>';
+    });
+    tbl.innerHTML = h + '</table>';
+  }
+  tbl.addEventListener('click', function (e) {
+    var td = e.target.closest('td[data-k]'); if (!td) return;
+    st.rev[td.dataset.k] = st.rev[td.dataset.k] ? 0 : 1; draw();
+  });
+  bAll.onclick = function () {
+    var ks = []; ['tetra', 'cube'].forEach(function (k) { [0, 1, 2, 3].forEach(function (i) { ks.push(k + i); }); });
+    var all = ks.every(function (x) { return st.rev[x]; });
+    ks.forEach(function (x) { st.rev[x] = all ? 0 : 1; }); draw();
+  };
+  draw();
+  return {
+    frame: function (dt, col) {
+      if (typeof G3 !== 'undefined' && G3) G3.hide();
+      cards.forEach(function (c) {
+        c.mat = matMul(c.mat, matRotY(dt * 0.0005));
+        if (fit(c.cv)) render(c.cv, solidOf(c.k), c.mat, 0, 0.4, 2.5, col);
+      });
+    },
+    primary: function () {
+      var ks = []; ['tetra', 'cube'].forEach(function (k) { [0, 1, 2, 3].forEach(function (i) { ks.push(k + i); }); });
+      var nx = ks.filter(function (x) { return !st.rev[x]; })[0];
+      if (nx) { st.rev[nx] = 1; draw(); } else bAll.onclick();
+    }
+  };
+}
+
 // ---- 층으로 세기 ----
 function sceneLevels(cfg) {
   return function (main) {
@@ -1144,18 +1218,94 @@ function sceneDefine2(main) {
   var panel = el('div', 'panel'); two.appendChild(panel);
   var st = { open: {}, k: 0, t: 0 };
   VertexPicker(S, function () { return solidOf(REG5[st.k]); }, 0.42);
-  var PARTS = [['a', '합동인 정다각형'], ['b', '꼭짓점'], ['c', '면의 개수']];
+  var PARTS = [['a', '합동'], ['d', '정다각형'], ['b', '꼭짓점'], ['c', '면의 개수']];
   var sent = el('div', 'sent big2'); panel.appendChild(sent);
   var row = el('div', 'row'), bReset = el('button', '', '빈칸 다시 가리기'); row.appendChild(bReset); panel.appendChild(row);
   panel.appendChild(el('p', 'callout', '<b>① 합동인 정다각형</b>과 <b>② 꼭짓점마다 모인 면의 수가 같음</b> — 둘 다 ○일 때만 정다면체예요.<br>정다면체는 <b>정사면체 · 정육면체 · 정팔면체 · 정십이면체 · 정이십면체</b>, 이 <b>다섯 가지뿐</b>이에요.'));
   function chip(id) { var on = st.open[id], txt = PARTS.filter(function (p) { return p[0] === id; })[0][1]; return '<button class="chip poly' + (on ? ' on' : '') + '" data-id="' + id + '">' + (on ? txt : '？？？') + '</button>'; }
-  function draw() { sent.innerHTML = '각 면이 모두 ' + chip('a') + '이고,<br>각 ' + chip('b') + '에 모인 ' + chip('c') + '가 같은 다면체를 <b class="c-edge">정다면체</b>라고 해요.'; }
+  function draw() { sent.innerHTML = '각 면이 모두 ' + chip('a') + '인 ' + chip('d') + '이고,<br>각 ' + chip('b') + '에 모인 ' + chip('c') + '가 같은 다면체를 <b class="c-edge">정다면체</b>라고 해요.'; }
   sent.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st.open[b.dataset.id] = !st.open[b.dataset.id]; draw(); });
   bReset.onclick = function () { st.open = {}; draw(); };
   draw(); tag.textContent = SOLID_DEF[REG5[0]].name; S.reset(0.42);
   return {
     frame: function (dt, col) { st.t += dt; if (st.t > 3000 && S.spin) { st.t = 0; st.k = (st.k + 1) % 5; tag.textContent = SOLID_DEF[REG5[st.k]].name; } if (S.tick(dt)) render(S.cv, solidOf(REG5[st.k]), S.mat, 0, 0.42, 3, col); },
     primary: function () { var nx = PARTS.filter(function (p) { return !st.open[p[0]]; })[0]; if (nx) { st.open[nx[0]] = true; draw(); } }
+  };
+}
+
+// ---- 학습지 1쪽 2) ③ 반례 3종 이유 정리 표 (직육면체 · 정다각형 오각기둥 · 삼각쌍뿔 1:1) ----
+function sceneCounterTable2(main) {
+  main.appendChild(el('div', 'scene-head', '<h2>2) ③ 세 다면체가 정다면체가 아닌 이유 (학습지 1쪽 표 완성)</h2>'));
+  var wrap = el('div', '');
+  wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:hidden;';
+  main.appendChild(wrap);
+
+  var ITEMS = [
+    { k: 'cuboid', title: '(1) 직육면체', why: '면이 <b>정다각형이 아니고</b>(직사각형), 모든 면이 <b>합동도 아니다</b>.', mode: 'face' },
+    { k: 'pentEq', title: '(2) 정다각형 오각기둥', why: '면이 모두 정다각형이지만 정오각형과 정사각형이 섞여 있어 <b>합동이 아니다</b>.', mode: 'face' },
+    { k: 'bi3',    title: '(3) 삼각쌍뿔', why: '면은 모두 합동인 정삼각형이지만, <b>꼭짓점에 모인 면의 개수가 다르다</b> (3개·4개).', mode: 'vert' }
+  ];
+
+  var top3 = el('div', '');
+  top3.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;height:250px;flex:0 0 250px;';
+  wrap.appendChild(top3);
+
+  var cards = ITEMS.map(function (it) {
+    var box = el('div', '');
+    box.style.cssText = 'position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;min-height:155px;';
+    var tagEl = el('div', 'tag', it.title);
+    var cv = el('canvas', '');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+    box.appendChild(cv); box.appendChild(tagEl);
+    top3.appendChild(box);
+    return { it: it, cv: cv, mat: matMul(matRotX(0.32), matRotY(0.45)) };
+  });
+
+  var bot = el('div', 'panel');
+  bot.style.cssText = 'flex:1;min-height:0;overflow:auto;padding:12px 16px;';
+  wrap.appendChild(bot);
+
+  var st = { rev: [false, false, false], colorHint: true };
+  var ctrl = el('div', 'row');
+  var bAll = el('button', 'primary', '이유 완성본 모두 열기 / 가리기');
+  var bCol = el('button', 'pick mini sel', '근거 색칠 켜기/끄기');
+  ctrl.appendChild(bAll); ctrl.appendChild(bCol);
+  ctrl.appendChild(el('span', 'note', '각 칸을 눌러 학습지 1쪽 ③번 표를 함께 정리해 보세요.'));
+  bot.appendChild(ctrl);
+  var tbl = el('div', 'tabwrap'); bot.appendChild(tbl);
+
+  function draw() {
+    var h = '<table class="ctab big"><tr>' + ITEMS.map(function (it) { return '<th>' + it.title + '</th>'; }).join('') + '</tr><tr>';
+    h += ITEMS.map(function (it, i) {
+      return '<td data-i="' + i + '" class="' + (st.rev[i] ? 'rev' : 'q') + '" style="text-align:left;vertical-align:top;padding:12px 14px;line-height:1.55;">' + (st.rev[i] ? it.why : '? (눌러서 이유 공개)') + '</td>';
+    }).join('') + '</tr></table>';
+    tbl.innerHTML = h;
+  }
+  tbl.addEventListener('click', function (e) {
+    var td = e.target.closest('td[data-i]'); if (!td) return;
+    var idx = Number(td.dataset.i); st.rev[idx] = !st.rev[idx]; draw();
+  });
+  bAll.onclick = function () {
+    var all = st.rev.every(Boolean);
+    st.rev = [!all, !all, !all]; draw();
+  };
+  bCol.onclick = function () { st.colorHint = !st.colorHint; bCol.classList.toggle('sel', st.colorHint); };
+  draw();
+  return {
+    frame: function (dt, col) {
+      if (typeof G3 !== 'undefined' && G3) G3.hide();
+      cards.forEach(function (c) {
+        c.mat = matMul(c.mat, matRotY(dt * 0.0005));
+        if (fit(c.cv)) {
+          var opt = st.colorHint ? (c.it.mode === 'face' ? { faceMode: true } : { vertMode: true }) : {};
+          drawSolidStyled(c.cv, solidOf(c.it.k), c.mat, 0.4, opt, col);
+        }
+      });
+    },
+    primary: function () {
+      var nx = st.rev.indexOf(false);
+      if (nx >= 0) { st.rev[nx] = true; draw(); } else bAll.onclick();
+    }
   };
 }
 
@@ -1409,6 +1559,9 @@ function sceneFan(main) {
   var gapBox = el('div', 'fan-svg'); panel.appendChild(gapBox);
   var info = el('p', 'hint1'); panel.appendChild(info);
   var tbl = el('div', 'tabwrap'); panel.appendChild(tbl);
+  var fAllRow = el('div', 'row');
+  var bFanAll = el('button', 'primary', '학습지 표 완성본 모두 열기 / 가리기');
+  fAllRow.appendChild(bFanAll); panel.appendChild(fAllRow);
   var note = el('p', 'callout'); note.hidden = true; panel.appendChild(note);
   var NAMEOF = { '3_3': '정사면체', '3_4': '정팔면체', '3_5': '정이십면체', '4_3': '정육면체', '5_3': '정십이면체' };
   function upd() {
@@ -1421,13 +1574,31 @@ function sceneFan(main) {
     stamp.textContent = F.state === 'ok' ? '꼭짓점이 생겨요 ○' : F.state === 'flat' ? '평평해져요 ✕' : '겹쳐요 ✕';
     gapBox.innerHTML = fanGapSVG(st.m, st.k);
     info.innerHTML = '한 각 ' + ang + '° × ' + st.k + '개 = <b>' + F.sum + '°</b> ' + (F.state === 'ok' ? '&lt; 360°' : F.state === 'flat' ? '= 360°' : '&gt; 360°') + (F.state === 'ok' && NAMEOF[st.m + '_' + st.k] ? ' → <b>' + NAMEOF[st.m + '_' + st.k] + '</b>의 꼭짓점' : '');
-    var h = '<table class="ctab"><tr><th></th>' + [3, 4, 5, 6].map(function (k) { return '<th>' + k + '개</th>'; }).join('') + '</tr>';
-    [3, 4, 5, 6].forEach(function (m) { h += '<tr><th>정' + NAMES[m] + '형</th>' + [3, 4, 5, 6].map(function (k) { var s = st.seen[m + '_' + k]; return '<td class="' + (s ? (s === 'ok' ? 'okc' : 'noc') : 'nb') + '">' + (s ? (s === 'ok' ? '○' : '✕') : '·') + '</td>'; }).join('') + '</tr>'; });
+    var h = '<table class="ctab"><tr><th>면의 모양 (한 내각)</th>' + [3, 4, 5, 6].map(function (k) { return '<th>' + k + '개</th>'; }).join('') + '</tr>';
+    [3, 4, 5, 6].forEach(function (m) {
+      var a1 = (m - 2) * 180 / m;
+      h += '<tr><th>정' + NAMES[m] + '형 (' + a1 + '°)</th>' + [3, 4, 5, 6].map(function (k) {
+        var key = m + '_' + k, s2 = st.seen[key], tot = a1 * k;
+        var txt = s2 ? (tot + '° (' + (s2 === 'ok' ? '○' : '✕') + ')') : '·';
+        return '<td data-mk="' + key + '" class="' + (s2 ? (s2 === 'ok' ? 'okc' : 'noc') : 'nb') + '" style="cursor:pointer">' + txt + '</td>';
+      }).join('') + '</tr>';
+    });
     tbl.innerHTML = h + '</table>';
     var oks = Object.keys(st.seen).filter(function (k) { return st.seen[k] === 'ok'; }).length;
     note.hidden = oks < 5;
-    note.innerHTML = '꼭짓점이 생기려면 한 점에 모인 각의 합이 <b>360°보다 작아야</b> 해요. 그런 경우는 ○ 다섯 칸뿐 → 정다면체는 <b>다섯 가지뿐</b>!';
+    note.innerHTML = '한 꼭짓점에 면이 최소 <b>3개</b> 이상, 내각의 합이 <b>360°</b> 미만이어야 입체가 된다 → <b>단 5가지뿐!</b>';
   }
+  tbl.addEventListener('click', function (e) {
+    var td = e.target.closest('td[data-mk]'); if (!td) return;
+    var p = td.dataset.mk.split('_'); st.m = Number(p[0]); st.k = Number(p[1]); upd();
+  });
+  bFanAll.onclick = function () {
+    var allKeys = []; [3, 4, 5, 6].forEach(function (m) { [3, 4, 5, 6].forEach(function (k) { allKeys.push(m + '_' + k); }); });
+    var allOpen = allKeys.every(function (k) { return !!st.seen[k]; });
+    if (allOpen) { st.seen = {}; }
+    else { allKeys.forEach(function (key) { var p = key.split('_'), tot = ((Number(p[0]) - 2) * 180 / Number(p[0])) * Number(p[1]); st.seen[key] = tot < 360 ? 'ok' : tot === 360 ? 'flat' : 'over'; }); }
+    upd();
+  };
   upd(); S.reset(0.22);
   return {
     frame: function (dt, col) { if (S.tick(dt)) render(S.cv, cur().M, S.mat, 0, 0.42, 3, col); },
@@ -1435,28 +1606,33 @@ function sceneFan(main) {
   };
 }
 
-// ---- 정다면체 표 (교과서 표) ----
+// ---- 학습지 2쪽 3) 연습문제 1 — 정다면체 5종 분석 표 (6열 1:1 완성본) ----
 function sceneTable2(main) {
-  main.appendChild(el('div', 'scene-head', '<h2>다섯 가지 정다면체 정리하기</h2>'));
+  main.appendChild(el('div', 'scene-head', '<h2>3) 연습문제 1 — 정다면체 5종 분석 표 (학습지 2쪽 ①)</h2>'));
   var two = el('div', 'two t7'); main.appendChild(two);
   var S = attachAlign(Stage(two)), tag = S.add('tag');
   var panel = el('div', 'panel'); two.appendChild(panel);
-  var st = { k: 'tetra', rev: {} };
+  var st = { k: 'tetra', rev: { tetraface: 1, icosaface: 1, tetraf: 1, cubef: 1, octaf: 1, dodecaf: 1, icosaf: 1, tetrav: 1, tetrae: 1, cubev: 1, cubee: 1 } };
   VertexPicker(S, function () { return solidOf(st.k); }, 0.42);
   var tbl = el('div', 'tabwrap'); panel.appendChild(tbl);
-  var row = el('div', 'row'), bAll = el('button', '', '모두 열기 / 가리기'); row.appendChild(bAll); panel.appendChild(row);
-  panel.appendChild(el('p', 'note', '도형 이름을 누르면 왼쪽에 나와요. 개수 칸을 열면 층으로 센 식도 함께 보여요.'));
-  var COLS = [['face', '면의 모양'], ['q', '한 꼭짓점에\n모인 면'], ['f', '면'], ['e', '모서리'], ['v', '꼭짓점']];
+  var row = el('div', 'row'), bAll = el('button', 'primary', '표 완성본 모두 열기 / 가리기'); row.appendChild(bAll); panel.appendChild(row);
+  panel.appendChild(el('p', 'note', '학습지 2쪽 ①번 표와 열 순서가 같아요. 도형 이름을 누르면 3D로 확인하고, [표 완성본 모두 열기]로 따라 적게 하세요.'));
+  var COLS = [['face', '면의 모양'], ['q', '한 꼭짓점에\n모인 면의 개수'], ['f', '면의 개수'], ['v', '꼭짓점의 개수'], ['e', '모서리의 개수']];
+  var V_EXPR = { tetra: '3 + 1 = 4', cube: '4 + 4 = 8', octa: '1 + 4 + 1 = 6', dodeca: '5+5+5+5 = 20', icosa: '1+5+5+1 = 12' };
+  var E_EXPR = { tetra: '3 + 3 = 6', cube: '4 + 4 + 4 = 12', octa: '4 + 4 + 4 = 12', dodeca: '5+5+10+5+5 = 30', icosa: '5+5+10+5+5 = 30' };
   function val(k, c) {
-    var D = SOLID_DEF[k]; if (c === 'face') return D.face; if (c === 'q') return D.q;
-    var LV = levelsOf(solidOf(k)), parts = LV.steps.map(function (s) { return s[c]; }).filter(function (x) { return x > 0; });
-    return '<b>' + parts.reduce(function (a, b) { return a + b; }, 0) + '</b><small class="brk">' + parts.join('+') + '</small>';
+    var D = SOLID_DEF[k];
+    if (c === 'face') return D.face;
+    if (c === 'q') return D.q + '개';
+    if (c === 'f') return '<b>' + solidOf(k).F.length + '</b>';
+    if (c === 'v') return '<b>' + V_EXPR[k] + '</b>';
+    if (c === 'e') return '<b>' + E_EXPR[k] + '</b>';
   }
   function upd() {
-    tag.textContent = SOLID_DEF[st.k].name;
-    var h = '<table class="ctab analyze"><tr><th></th>' + COLS.map(function (c) { return '<th class="' + ({ f: 'c-face', e: 'c-edge', v: 'c-vertex' }[c[0]] || '') + '">' + c[1].replace('\n', '<br>') + '</th>'; }).join('') + '</tr>';
+    tag.textContent = SOLID_DEF[st.k].name + ' (' + SOLID_DEF[st.k].floors + '층)';
+    var h = '<table class="ctab analyze"><tr><th>정다면체<br>(층수)</th>' + COLS.map(function (c) { return '<th class="' + ({ f: 'c-face', e: 'c-edge', v: 'c-vertex' }[c[0]] || '') + '">' + c[1].replace('\n', '<br>') + '</th>'; }).join('') + '</tr>';
     REG5.forEach(function (k) {
-      h += '<tr data-row="' + k + '"' + (k === st.k ? ' class="cur"' : '') + '><th class="rowpick">' + SOLID_DEF[k].name + '</th>' + COLS.map(function (c) { var key = k + c[0], on = st.rev[key]; return '<td data-k="' + key + '" class="' + (on ? 'rev' : 'q') + '">' + (on ? val(k, c[0]) : '?') + '</td>'; }).join('') + '</tr>';
+      h += '<tr data-row="' + k + '"' + (k === st.k ? ' class="cur"' : '') + '><th class="rowpick">' + SOLID_DEF[k].name + '<br><small>(' + SOLID_DEF[k].floors + '층)</small></th>' + COLS.map(function (c) { var key = k + c[0], on = st.rev[key]; return '<td data-k="' + key + '" class="' + (on ? 'rev' : 'q') + '">' + (on ? val(k, c[0]) : '?') + '</td>'; }).join('') + '</tr>';
     });
     tbl.innerHTML = h + '</table>';
   }
@@ -1933,24 +2109,25 @@ function sceneCircles(main) {
 
 // ================= 장면 순서 =================
 var LESSON2_PAGE = '교과서 P. 213 ~ 214';   // ← 교과서 쪽수가 다르면 여기만 고치면 돼요
-var SECS = ['도입 · 떠올려봅시다', '2) 주요개념 1', '3) 연습문제 1', '4) 주요개념 2 · 5) 전개도', '도전 (4쪽 심화)'];
+var SECS = ['도입 · 1) 떠올려봅시다', '2) 주요개념 1', '3) 연습문제 1', '4) 주요개념 2 · 5) 전개도', '도전 (4쪽 심화)'];
 var SCENES = [
   { sec: 0, title: '표지 (5개 정다면체)', mount: sceneCover2 },
-  { sec: 0, title: '층수 퀴즈', mount: sceneFloorQuiz2, ws: '도입 퀴즈' },
+  { sec: 0, title: '도입: 초고층 건물 & 정다면체 층수 퀴즈', mount: sceneFloorQuiz2, ws: '도입 퀴즈' },
   { sec: 0, title: '학습목표', mount: sceneGoal2, ws: '학습목표' },
-  { sec: 0, title: '1) 떠올려봅시다: 정사면체·정육면체', mount: sceneLevels({ title: '1) 떠올려봅시다 — 정사면체와 정육면체', shapes: ['tetra', 'cube'], lead: '정사면체는 <b>삼각뿔</b>, 정육면체는 <b>사각기둥</b>이에요. 면 모양·꼭짓점·모서리를 층마다 세어 표를 채워 보세요.', foot: '그런데 이 두 입체의 이름 앞에는 왜 <b>"정"</b>이 붙었을까요?' }), ws: '1) 떠올려봅시다' },
+  { sec: 0, title: '1) 떠올려봅시다 표 (정사면체·정육면체)', mount: sceneRecallTable2, ws: '1쪽 1) ① 표' },
   { sec: 1, title: '정다각형 떠올리기', mount: scenePolygons, ws: '2) 생각열기' },
-  { sec: 1, title: '조건 ① 면 비교 (직육면체 · 정다각형 오각기둥)', mount: sceneCondFace, ws: '2) 주요개념 1 · ③' },
-  { sec: 1, title: '조건 ② 꼭짓점 · 정면 대칭 대비 (삼각쌍뿔)', mount: sceneCondVert, ws: '2) 주요개념 1 · ③' },
-  { sec: 1, title: '정다면체의 뜻 (5종)', mount: sceneDefine2, ws: '2) 주요개념 1 · ②' },
-  { sec: 1, title: '처음 보는 입체 판정하기', mount: sceneApply2, ws: '2) 개념 확인' },
+  { sec: 1, title: '조건 ① 면 비교 (직육면체 · 정다각형 오각기둥)', mount: sceneCondFace, ws: '1쪽 2) 탐구' },
+  { sec: 1, title: '조건 ② 꼭짓점 · 정면 대칭 대비 (삼각쌍뿔)', mount: sceneCondVert, ws: '1쪽 2) 탐구' },
+  { sec: 1, title: '2) ② 정다면체의 뜻 (4빈칸)', mount: sceneDefine2, ws: '1쪽 2) ②' },
+  { sec: 1, title: '2) ③ 반례 3종 이유 정리 표', mount: sceneCounterTable2, ws: '1쪽 2) ③ 표' },
+  { sec: 1, title: '처음 보는 입체 판정하기 (확인)', mount: sceneApply2, ws: '개념 확인' },
   { sec: 2, title: '이름 찾기 · 한 꼭짓점에 모인 면', mount: sceneVertex, ws: '3) 연습문제 1' },
-  { sec: 2, title: '5종 층으로 세기 (점 먼저 → 선 잇기)', mount: sceneLevels({ title: '3) 연습문제 1 — 5종 정다면체 층으로 세기', shapes: REG5, lf: 'vf', lead: '먼저 <b>1층 점 → 2층 점 → 3층 점</b> 순으로 꼭짓점을 쌓고, 그다음 <b>선(모서리)</b>을 아래부터 이어 보세요. 정십이·정이십면체는 탑뷰로 엇갈림(10개)을 확인해요.' }), ws: '3) 연습문제 1' },
-  { sec: 2, title: '접어서 쌓기', mount: sceneBuild, ws: '3) 연습문제 1' },
-  { sec: 2, title: '정다면체 5종 표 정리하기', mount: sceneTable2, ws: '3) 연습문제 1' },
-  { sec: 3, title: '4) 왜 다섯 가지뿐일까? (내각 합 < 360°)', mount: sceneFan, ws: '4) 주요개념 2' },
-  { sec: 3, title: '5) 생각익히기: 정팔면체 전개도 접기 (점 A)', mount: sceneOctNet, ws: '5) 생각익히기' },
-  { sec: 3, title: '쌍뿔 가족 비교 (정면 대칭)', mount: sceneBipyr, ws: '보충 · 대칭' },
+  { sec: 2, title: '5종 층으로 세기 (점 먼저 → 선 잇기)', mount: sceneLevels({ title: '3) 연습문제 1 — 5종 정다면체 층으로 세기', shapes: REG5, lf: 'vf', lead: '먼저 <b>1층 점 → 2층 점 → 3층 점</b> 순으로 꼭짓점을 쌓고, 그다음 <b>선(모서리)</b>을 아래부터 이어 보세요. 정십이·정이십면체는 탑뷰로 엇갈림(10개)을 확인해요.' }), ws: '2쪽 3) 탐구' },
+  { sec: 2, title: '접어서 쌓기', mount: sceneBuild, ws: '2쪽 3) 탐구' },
+  { sec: 2, title: '3) ① 정다면체 5종 분석 표 (6열 완성본)', mount: sceneTable2, ws: '2쪽 3) ① 표' },
+  { sec: 3, title: '4) ② 왜 다섯 가지뿐일까? (표 완성본)', mount: sceneFan, ws: '2쪽 4) ② 표' },
+  { sec: 3, title: '5) ③ 정팔면체 전개도 접기 (점 A · 마주 보는 면)', mount: sceneOctNet, ws: '2쪽 5) ③' },
+  { sec: 3, title: '쌍뿔 가족 비교 (보충)', mount: sceneBipyr, ws: '보충 · 대칭' },
   { sec: 4, title: '도전: 면 × 변 ÷ 2 (축구공·중복 세기)', mount: sceneCheck, ws: '4쪽 도전 ①·③' },
   { sec: 4, title: '도전: 정다면체의 쌍대 관계', mount: sceneDual2, ws: '4쪽 도전 ②' },
   { sec: 4, title: '도전: 오일러 공식 (v − e + f = 2)', mount: sceneEuler2, ws: '4쪽 도전 ③' },
